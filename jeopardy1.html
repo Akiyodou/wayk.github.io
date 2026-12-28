@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Bois Jeopardy</title>
+  <style>
+    body { background: #040821; color: #f8f8f8; font-family: Verdana, sans-serif; margin: 0; padding: 1rem; text-align: center; }
+    a { color: #ffffff; }
+    #board { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-flow: column; grid-template-rows: repeat(6, auto); gap: 8px; max-width: 60rem; margin: auto; }
+
+    h2 { font-size: 1rem; overflow-wrap: anywhere; }
+    button { font: inherit; padding: 0.5rem 1rem; border: 10; border-radius: 8px; cursor: pointer; background: #0c1b6e; color: #eeff00; }
+    #board button { font-size: 1.8rem; padding: 1rem 1rem; }
+
+    button:disabled { opacity: 0.2; cursor: default; }
+    dialog { width: min(90vw, 36rem); text-align: center; font-size: 1.3rem; color: #000000; }
+    #teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <a href="index.html">Home</a>
+  <h1>Minecraft Bois Jeopardy</h1>
+  <div id="board"></div>
+  <div id="teams"></div>
+
+  <dialog id="popup">
+    <p id="question"></p>
+    <p id="answer" hidden></p>
+    <button id="reveal">Show answer</button>
+    <button id="close">Back to board</button>
+  </dialog>
+
+  <script>
+    // EDIT HERE: each category has 5 [question, answer] pairs, easiest first.
+    const categories = {
+      "Computers": [
+        ["What does CPU stand for?", "Central processing unit"],
+        ["What does HTML stand for?", "HyperText Markup Language"],
+        ["How many bits are in a byte?", "8"],
+        ["What is 1010 in binary as a decimal number?", "10"],
+        ["What port does HTTPS use by default?", "443"]
+      ],
+      "Geography": [
+        ["What is the capital of France?", "Paris"],
+        ["Which is the largest ocean?", "Pacific"],
+        ["What is the capital of Indiana?", "Indianapolis"],
+        ["What is the capital of Australia?", "Canberra"],
+        ["Which country has the most time zones, counting overseas lands?", "France"]
+      ],
+      "Science": [
+        ["What planet is known as the Red Planet?", "Mars"],
+        ["What is the chemical formula of water?", "H2O"],
+        ["What gas do plants take in for photosynthesis?", "Carbon dioxide"],
+        ["What is the chemical symbol for gold?", "Au"],
+        ["What is the hardest natural mineral?", "Diamond"]
+      ],
+      "Geomertry": [
+        ["What planet is known as the Red Planet?", "Mars"],
+        ["What is the chemical formula of water?", "H2O"],
+        ["What gas do plants take in for photosynthesis?", "Carbon dioxide"],
+        ["What is the chemical symbol for gold?", "Au"],
+        ["What is the hardest natural mineral?", "Diamond"]
+      ],
+       "Minecraft": [
+        ["What planet is known as the Red Planet?", "Mars"],
+        ["What is the chemical formula of water?", "H2O"],
+        ["What gas do plants take in for photosynthesis?", "Carbon dioxide"],
+        ["What is the chemical symbol for gold?", "Au"],
+        ["What is the hardest natural mineral?", "Diamond"]
+      ],
+    };
+    const players = ["Sam", "Spencer", "Askar", "Diego","Dylan", "Ian"];
+
+    const get = (id) => document.getElementById(id);
+    function make(tag, text, parent) {
+      const element = document.createElement(tag);
+      element.textContent = text;
+      parent.appendChild(element);
+      return element;
+    }
+
+    let current = 100; // value of the last clue opened
+
+    // Build the board, one column per category
+    for (const [name, clues] of Object.entries(categories)) {
+      make("h2", name, get("board"));
+      clues.forEach(([question, answer], i) => {
+        const points = (i + 1) * 100;
+        const tile = make("button", points, get("board"));
+        tile.onclick = () => {
+          tile.disabled = true;
+          current = points;
+          get("question").textContent = question;
+          get("answer").textContent = answer;
+          get("answer").hidden = true;
+          get("popup").showModal();
+        };
+      });
+    }
+    get("reveal").onclick = () => get("answer").hidden = false;
+    get("close").onclick = () => get("popup").close();
+
+    // Scoreboard: add or subtract the last clue's value
+    players.forEach((name) => {
+      let score = 0;
+      const box = make("div", "", get("teams"));
+      make("h2", name, box);
+      const display = make("p", score, box);
+      for (const sign of [-1, 1]) {
+        make("button", sign > 0 ? "Right" : "Wrong", box).onclick = () => {
+          score += sign * current;
+          display.textContent = score;
+        };
+      }
+    });
+  </script>
+</body>
+</html>
