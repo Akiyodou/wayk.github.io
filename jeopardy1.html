@@ -5,17 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minecraft Bois Jeopardy</title>
   <style>
-    body { background: #040821; color: #f8f8f8; font-family: Verdana, sans-serif; margin: 0; padding: 1rem; text-align: center; }
-    a { color: #ffffff; }
+    body { background: #040821; color: #ffffff; font-family: Georgia, monospace; margin: 0; padding: 1rem; text-align: center; }
+    a { color: #dddddd; }
     #board { display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-flow: column; grid-template-rows: repeat(6, auto); gap: 8px; max-width: 60rem; margin: auto; }
 
     h2 { font-size: 1rem; overflow-wrap: anywhere; }
-    button { font: inherit; padding: 0.5rem 1rem; border: 10; border-radius: 8px; cursor: pointer; background: #0c1b6e; color: #eeff00; }
+    button { font: inherit; padding: 0.5rem 1rem; border: 3px solid #02061c; border-radius: 8px; cursor: pointer; background: #02157c; color: #eeff00; }
     #board button { font-size: 1.8rem; padding: 1rem 1rem; }
 
     button:disabled { opacity: 0.2; cursor: default; }
     dialog { width: min(90vw, 36rem); text-align: center; font-size: 1.3rem; color: #000000; }
-    #teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 2rem; margin-top: 1.5rem; }
+    #teams { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; margin-top: 1rem; }
+
+    #image { max-width: 100%; max-height: 50vh; }
   </style>
 </head>
 <body>
@@ -23,8 +25,10 @@
   <h1>Minecraft Bois Jeopardy</h1>
   <div id="board"></div>
   <div id="teams"></div>
+  <button id="reset">Reset game</button>
 
   <dialog id="popup">
+    <img id="image" alt="Picture clue">
     <p id="question"></p>
     <p id="answer" hidden></p>
     <button id="reveal">Show answer</button>
@@ -35,7 +39,7 @@
     // EDIT HERE: each category has 5 [question, answer] pairs, easiest first.
     const categories = {
       "Computers": [
-        ["What does CPU stand for?", "Central processing unit"],
+        ["Bruh" , "Central processing unit", {image: "/images/wolf.png"}],
         ["What does HTML stand for?", "HyperText Markup Language"],
         ["How many bits are in a byte?", "8"],
         ["What is 1010 in binary as a decimal number?", "10"],
@@ -85,7 +89,7 @@
     // Build the board, one column per category
     for (const [name, clues] of Object.entries(categories)) {
       make("h2", name, get("board"));
-      clues.forEach(([question, answer], i) => {
+      clues.forEach(([question, answer, extra = {}], i) => {
         const points = (i + 1) * 100;
         const tile = make("button", points, get("board"));
         tile.onclick = () => {
@@ -94,6 +98,8 @@
           get("question").textContent = question;
           get("answer").textContent = answer;
           get("answer").hidden = true;
+          get("image").hidden = !extra.image;
+            if (extra.image) get("image").src = extra.image;
           get("popup").showModal();
         };
       });
@@ -114,6 +120,12 @@
         };
       }
     });
+
+    document.getElementById("reset").onclick = () => {
+        if (!confirm("Reset all tiles and scores?")) return;
+        localStorage.removeItem("trivia"); // clears a saved game, if any
+        location.reload(); // starts the page fresh
+    };
   </script>
 </body>
 </html>
