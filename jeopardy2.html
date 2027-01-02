@@ -90,7 +90,7 @@
     for (const [name, clues] of Object.entries(categories)) {
       make("h2", name, get("board"));
       clues.forEach(([question, answer, extra = {}], i) => {
-        const points = (i + 1) * 100;
+        const points = (i + 1) * 200;
         const tile = make("button", points, get("board"));
         tile.onclick = () => {
           tile.disabled = true;
